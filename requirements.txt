@@ -1,0 +1,11 @@
+# VGAC Tutorial Notebook - Python Dependencies
+#
+# Install with:  pip install -r requirements.txt
+#
+# These packages are required to run the VGAC tutorial notebooks
+
+netCDF4>=1.6.0       # Reading VGAC NetCDF-4 orbit files
+numpy>=1.24.0        # Array operations and statistics
+matplotlib>=3.7.0    # Plotting and visualization
+cartopy>=0.21.0      # Map projections and coastline overlays
+folium>=0.14.0       # Interactive maps (Leaflet.js-based)
