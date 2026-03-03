@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+*pkl
+*.nc
+*.png
+
+*db
+
+*zip
+
+*tar.gz
+
+.ipynb_checkpoints
