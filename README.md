@@ -44,10 +44,10 @@ A single orbit file (~460 MB) contains one full revolution of the satellite:
 
 ## Supporting Files
 
-- **[vgac_projection.py](vgac_projection.py)** — Inverse projection library used by the Mapping tutorial to convert geographic coordinates to VGAC pixel indices
+- **[vgac_projection.py](vgac_projection.py)** — Projection library used by the Mapping tutorial: `earth_to_vgac()` (geographic coordinates → VGAC indices), `vgac_to_earth()` (VGAC indices → cell-centre coordinates) and `align_latlon_to_data()` (register the stored `lat`/`lon` arrays with the data arrays). Spherical Earth (R = 6378 km), matching the production VGAC code.
 
 ```python
-from vgac_projection import earth_to_vgac
+from vgac_projection import earth_to_vgac, vgac_to_earth, align_latlon_to_data
 import netCDF4
 
 ds = netCDF4.Dataset('VGAC_sample_orbit.nc')
@@ -56,12 +56,22 @@ proj_lon0 = float(ds['proj_lon0'][:])
 proj_rot  = float(ds['proj_rot'][:])
 scantime  = ds['time'][:]
 
-# Find the VGAC pixel covering Charlotte, NC
+# Find the VGAC cell covering Charlotte, NC
 i, j = earth_to_vgac(proj_lat0, proj_lon0, proj_rot, scantime,
                       lat=35.23, lon=-80.84)
-# i = cross-track index (0–800), j = along-track scan index
-bt = ds['M15'][i, j]   # Brightness temperature at that location
+# i = cross-track index (0-800), j = along-track scan index (0-10312)
+bt = ds['M15'][j, i]   # all 2-D arrays are dimensioned [scan, pixel]
+
+# Centre of that cell, computed from the projection parameters
+lat_c, lon_c = vgac_to_earth(proj_lat0, proj_lon0, proj_rot, scantime, i, j)
 ```
+
+**Note on the stored `lat`/`lon` arrays.** The coordinate arrays and the data arrays
+are produced by two different routines and are offset by one cell in both axes:
+`lat[j, i]`, `lon[j, i]` give the position of `M15[j+1, i+1]`. `earth_to_vgac()` returns
+indices into the data arrays; use `align_latlon_to_data(lat, lon)` to obtain coordinate
+arrays registered with the data (for example before calling `pcolormesh`). Tutorial 3
+demonstrates this.
 
 ## References
 
